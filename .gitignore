@@ -1,0 +1,5 @@
+node_modules
+dist
+bob/vendor
+bob/bin
+bob/out

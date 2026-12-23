@@ -1,0 +1,32 @@
+# render_build.sh가 만든 파일. 인형은 coach.pipe의 자세(render_form.py), 방은 render_room.part
+def put(n) = load("render_form/diagonal_nod_" + n + ".obj") | rot(0, 0, 72)
+stool = put("stool") | smooth(50) | mat("oak", color="#dcbf94")
+body = put("body") | smooth(180) | mat("clay", color="#e4dacd", roughness=0.62)
+ears = put("ears") | smooth(180) | mat("clay", color="#e4dacd", roughness=0.62)
+arms = put("arms") | smooth(180) | mat("clay", color="#e4dacd", roughness=0.62)
+feet = put("feet") | smooth(180) | mat("clay", color="#e4dacd", roughness=0.62)
+top = put("top") | smooth(60) | mat("top", color="#1f5458", roughness=0.88)
+collar = put("collar") | smooth(180) | mat("top", color="#1f5458", roughness=0.88)
+pants = put("pants") | smooth(50) | mat("pants", color="#17383f", roughness=0.9)
+zone = put("zone") | smooth(80) | mat("zone", color="#ea6a4d", roughness=0.5)
+# ---- room: morning light from a window on the left ----
+wall_back = box(9, 0.2, 3.4, at=(0, 1.35, 0), z0=0) | mat("plaster_back", color="#d6c2a4", roughness=0.95, shader="noise", color2="#d1bc9d", scale=1.2, bump=0.05)
+floor = box(9, 9, 0.1, z0=-0.1) | mat("floor_wood", color="#b59a78", roughness=0.45, plank=0.14)
+skirting = box(9, 0.02, 0.09, at=(0, 1.24, 0), z0=0) | bevel(top_rim, 0.006, segs=3) | mat("skirting", color="#e6d9c4", roughness=0.7)
+_win = box(0.6, 1.5, 1.75, at=(-2.6, -0.35, 0), z0=0.75)
+wall_left = box(0.2, 7, 3.4, at=(-2.6, -2.2, 0), z0=0) | cut(_win) | mat("plaster_left", color="#d6c2a4", roughness=0.95)
+window_bars = join(box(0.05, 0.045, 1.75, at=(-2.6, -0.35, 0), z0=0.75), box(0.05, 1.5, 0.045, at=(-2.6, -0.35, 1.75))) | mat("window_bars", color="#efe7da", roughness=0.6)
+# plant in a clay pot
+_px = 0.98
+_py = 0.85
+pot = revolve([(0, 0), (0.105, 0), (0.13, 0.03), (0.15, 0.24), (0.145, 0.25), (0.135, 0.24), (0.12, 0.2), (0, 0.2)], segs=96) | move(_px, _py, 0) | mat("pot", color="#b98a6c", roughness=0.85)
+def leafpath(i) = [(0, 0, 0.18), (0.05*cos(radians(137.5*i)), 0.05*sin(radians(137.5*i)), 0.42 + 0.03*i), ((0.13 + 0.012*(11-i))*cos(radians(137.5*i)), (0.13 + 0.012*(11-i))*sin(radians(137.5*i)), 0.55 + 0.05*i)]
+stems = join([tube(spline(leafpath(i), 8), 0.0045, segs=10) for i in range(11)]) | move(_px, _py, 0) | smooth(60) | mat("stem", color="#6f7d55", roughness=0.7)
+def leaf1(i) = sphere(0.125, segs=32, rings=16) | scale(1.05, 0.62, 0.05) | deform(bend, axis=x, angle=35) | move(0.07, 0, 0) | rot(0, -38 + 25*rand(i, seed=3), 0) | rot(0, 0, 137.5*i) | move(leafpath(i)[2][0], leafpath(i)[2][1], leafpath(i)[2][2])
+foliage = join([leaf1(i) for i in range(11)]) | move(_px, _py, 0) | smooth(60) | mat("foliage", color="#66785a", roughness=0.6, subsurface=0.2, sss_radius=0.004, sss_color="#8fa06a")
+# light: large soft window panel, low sun, pale sky fill
+light("area", at=(-2.45, -0.35, 1.65), look=(0.2, 0.1, 1.0), size=(1.45, 1.7), power=95, color="#fff0dc")
+light("area", at=(1.8, -3.6, 2.8), look=(0, 0, 0.9), size=3, power=28, color="#f3ece4")
+world(top="#dfe6ee", horizon="#f1e9dd", bottom="#d8c8b0", strength=0.36, sun=(-0.80, -0.36, 0.22), sun_strength=4.6, sun_color="#ffd3a0", sun_size=2.5)
+camera((-0.45, -2.75, 1.22), (0.10, 0, 0.99), fov=24.5, aperture=0.012, focus=2.75)
+render(size=(1200,1200), spp=224, bounces=6, ground=false, exposure=1.0, tonemap=agx)
